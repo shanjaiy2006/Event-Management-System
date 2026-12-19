@@ -14,6 +14,22 @@ jobs:
   backend:
     runs-on: ubuntu-latest
 
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: test123
+          MYSQL_DATABASE: event_test
+          MYSQL_USER: testuser
+          MYSQL_PASSWORD: test123
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v6
@@ -27,6 +43,11 @@ jobs:
 
       - name: Build and Test Backend
         working-directory: event-management-backend
+        env:
+          SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/event_test?allowPublicKeyRetrieval=true&useSSL=false
+          SPRING_DATASOURCE_USERNAME: testuser
+          SPRING_DATASOURCE_PASSWORD: test123
+          SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
         run: mvn clean verify
 
   frontend:
